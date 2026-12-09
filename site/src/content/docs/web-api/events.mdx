@@ -109,6 +109,15 @@ States: `focused`, `unlocked`, `tracking`
 ```
 Only fires in `remote` connection mode with `still-image-store-destination` set to Host PC or Both.
 
+### contentsListChanged
+```json
+{"cameraId": "CFCA6014E092", "notify": "0x...", "slot": 1, "addSize": 1}
+```
+Fires in `remote-transfer` mode when the memory-card contents list changes — for
+example right after a still is written to the card. Use it to confirm a capture
+reached the card without transferring the image, then call
+`GET .../sd-card/slot/{slot}/files` if you need the new file's path.
+
 ### transferProgress
 ```json
 {

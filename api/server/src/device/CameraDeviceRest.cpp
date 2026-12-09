@@ -1514,9 +1514,20 @@ void CameraDeviceRest::OnNotifyRemoteTransferResult(CrInt32u notify, CrInt32u pe
 void CameraDeviceRest::OnNotifyRemoteTransferResult(CrInt32u /*notify*/, CrInt32u /*per*/,
                                                     CrInt8u* /*data*/, CrInt64u /*size*/) {}
 
-void CameraDeviceRest::OnNotifyRemoteTransferContentsListChanged(CrInt32u /*notify*/,
-                                                                 CrInt32u /*slotNumber*/,
-                                                                 CrInt32u /*addSize*/) {}
+void CameraDeviceRest::OnNotifyRemoteTransferContentsListChanged(CrInt32u notify,
+                                                                 CrInt32u slotNumber,
+                                                                 CrInt32u addSize) {
+    // Fired by the SDK (remote-transfer mode) when the memory-card contents list
+    // changes, e.g. right after a still is written to the card. Forwarding it lets
+    // clients confirm a capture landed on the card without transferring the image.
+    if (!m_eventCallback) return;
+    std::ostringstream oss;
+    oss << "{\"cameraId\":\"" << jsonEscape(std::string(get_id().data())) << "\""
+        << ",\"notify\":\"0x" << std::hex << notify << std::dec << "\""
+        << ",\"slot\":" << slotNumber
+        << ",\"addSize\":" << addSize << "}";
+    m_eventCallback("contentsListChanged", oss.str());
+}
 
 // --- Transfer-completion disk polling (macOS V2.01 callback-miss fallback) --
 void CameraDeviceRest::startTransferPolling() {
